@@ -1,0 +1,7 @@
+{% extends "clinic/base.html" %}
+{% block content %}
+<h1>Doctors &amp; availability</h1>
+<table><tr><th>Name</th><th>Specialization</th><th>Contact</th><th>Fee</th><th>Weekly schedule</th><th>Active</th></tr>
+{% for d in doctors %}<tr><td>{{ d.full_name }}</td><td>{{ d.specialization }}</td><td>{{ d.phone }}<br>{{ d.email }}</td>
+<td>Rs {{ d.consultation_fee }}</td><td>{{ d.availability|default:"-" }}</td><td>{{ d.is_active|yesno:"Yes,No" }}</td></tr>{% endfor %}</table>
+{% endblock %}

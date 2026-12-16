@@ -1,0 +1,16 @@
+{% extends "clinic/base.html" %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="grid">
+ <div class="card stat"><b>{{ stats.patients }}</b>Registered patients</div>
+ <div class="card stat"><b>{{ stats.doctors }}</b>Active doctors</div>
+ <div class="card stat"><b>{{ stats.upcoming }}</b>Upcoming appointments</div>
+ <div class="card stat"><b>Rs {{ stats.pending_amount }}</b>Pending payments</div>
+ <div class="card stat"><b>{% if mongo_notes is None %}offline{% else %}{{ mongo_notes }}{% endif %}</b>Consultation notes in MongoDB</div>
+</div>
+<h2>Next appointments</h2>
+<table><tr><th>#</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th></tr>
+{% for a in upcoming %}<tr><td>{{ a.appointment_id }}</td><td>{{ a.patient }}</td><td>{{ a.doctor }}</td><td>{{ a.appointment_date }}</td><td>{{ a.appointment_time|time:"H:i" }}</td></tr>
+{% empty %}<tr><td colspan="5" class="muted">No upcoming appointments.</td></tr>{% endfor %}</table>
+<p><a class="b" href="{% url 'appointment_book' %}">Book appointment</a> <a class="b" href="{% url 'patient_new' %}">Register patient</a></p>
+{% endblock %}

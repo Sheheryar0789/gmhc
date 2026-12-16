@@ -1,0 +1,22 @@
+{% extends "clinic/base.html" %}
+{% block content %}
+<h1>{{ p.full_name }} <span class="tag">{{ p.patient_code }}</span></h1>
+<div class="grid">
+ <div class="card"><b>PostgreSQL record</b><br>{{ p.category }} · {{ p.institute_id }}<br>
+  {{ p.gender }} · DOB {{ p.date_of_birth }} · {{ p.blood_group|default:"-" }}<br>{{ p.phone }} · {{ p.email|default:"-" }}<br>{{ p.address|default:"" }}
+  <p><a class="b sm" href="{% url 'patient_edit' p.patient_id %}">Edit</a> <a class="b sm" href="{% url 'appointment_book' %}">Book appointment</a></p></div>
+ <div class="card"><b>Medical history (MongoDB)</b>
+  <form method="post" action="{% url 'patient_history' p.patient_id %}">{% csrf_token %}
+   <label>Allergies (comma separated) <input name="allergies" value="{{ history.allergies|join:', ' }}"></label>
+   <label>Chronic conditions <input name="chronic_conditions" value="{{ history.chronic_conditions|join:', ' }}"></label>
+   <label>Family history <input name="family_history" value="{{ history.family_history|join:', ' }}"></label>
+   <button class="b sm">Save to MongoDB</button></form>
+   {% if history.past_surgeries %}<p class="muted">Surgeries: {% for s in history.past_surgeries %}{{ s.name }} ({{ s.year|floatformat:0 }}){% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}</div>
+</div>
+<h2>Visits</h2>
+<table><tr><th>#</th><th>Date</th><th>Time</th><th>Doctor</th><th>Status</th><th>Reason</th><th></th></tr>
+{% for a in appts %}<tr><td>{{ a.appointment_id }}</td><td>{{ a.appointment_date }}</td><td>{{ a.appointment_time|time:"H:i" }}</td><td>{{ a.doctor }}</td>
+<td><span class="tag {{ a.status }}">{{ a.status }}</span></td><td>{{ a.reason|default:"" }}</td>
+<td>{% if a.consultation_id %}<a href="{% url 'consultation_detail' a.consultation_id %}">Consultation</a>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="7">No visits yet.</td></tr>{% endfor %}</table>
+{% endblock %}

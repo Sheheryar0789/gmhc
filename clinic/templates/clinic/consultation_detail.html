@@ -1,0 +1,26 @@
+{% extends "clinic/base.html" %}
+{% block content %}
+<h1>Consultation #{{ c.consultation_id }}</h1>
+<div class="grid">
+ <div class="card"><b>PostgreSQL</b><br>Patient: <a href="{% url 'patient_detail' c.patient_id %}">{{ c.patient }}</a> ({{ c.patient_code }})<br>Doctor: {{ c.doctor }}<br>
+  Date: {{ c.consulted_at|date:"Y-m-d H:i" }}<br><b>Diagnosis:</b> {{ c.diagnosis }}<br><b>Treatment:</b> {{ c.treatment_recommendation|default:"-" }}</div>
+ <div class="card"><b>MongoDB note</b> <span class="muted">{{ c.mongo_note_id|default:"" }}</span>
+  {% if note %}<br>Symptoms: {{ note.symptoms|join:", " }}
+   {% if note.vitals %}<br>Vitals: {% for k, v in note.vitals.items %}{{ k }}={{ v }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}
+   <br>Observations: {{ note.observations|default:"-" }}<br>Follow-up: {% if note.follow_up_required %}yes ({{ note.follow_up_date|default:"date TBD" }}){% else %}no{% endif %}
+  {% else %}<br><span class="muted">No MongoDB note found.</span>{% endif %}</div>
+</div>
+<h2>Prescription</h2>
+<table><tr><th>Medicine</th><th>Dosage</th><th>Frequency</th><th>Days</th><th>Qty</th><th>Instructions</th></tr>
+{% for p in prescriptions %}<tr><td>{{ p.medicine }}</td><td>{{ p.dosage }}</td><td>{{ p.frequency }}</td><td>{{ p.duration_days }}</td><td>{{ p.quantity }}</td><td>{{ p.instructions|default:"" }}</td></tr>
+{% empty %}<tr><td colspan="6">No medicines prescribed.</td></tr>{% endfor %}</table>
+<form method="post" action="{% url 'prescribe' c.consultation_id %}" class="card">{% csrf_token %}
+ <div class="row"><label>Medicine <select name="medicine_id">{% for m in medicines %}<option value="{{ m.medicine_id }}">{{ m.name }}</option>{% endfor %}</select></label>
+ <label>Dosage <input name="dosage" required></label><label>Frequency <input name="frequency" required></label>
+ <label>Duration (days) <input type="number" min="1" name="duration_days" required></label><label>Quantity <input type="number" min="1" name="quantity" required></label>
+ <label>Instructions <input name="instructions"></label></div><button class="b sm">Add medicine</button></form>
+<h2>Billing</h2>
+<div class="card">{% if bill %}Consultation Rs {{ bill.consultation_charge }} + medicines Rs {{ bill.medicine_charge }} = <b>Rs {{ bill.total_amount }}</b>
+ <span class="tag {{ bill.payment_status }}">{{ bill.payment_status }}</span>{% else %}No bill yet.{% endif %}
+ <form method="post" action="{% url 'bill_generate' c.consultation_id %}" class="inline">{% csrf_token %}<button class="b sm">{% if bill %}Refresh{% else %}Generate{% endif %} bill</button></form></div>
+{% endblock %}

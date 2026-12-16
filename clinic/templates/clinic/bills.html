@@ -1,0 +1,10 @@
+{% extends "clinic/base.html" %}
+{% block content %}
+<h1>Billing</h1>
+<table><tr><th>Bill</th><th>Patient</th><th>Doctor</th><th>Consultation</th><th>Medicines</th><th>Total</th><th>Status</th><th>Payment</th></tr>
+{% for b in bills %}<tr><td>#{{ b.bill_id }}</td><td>{{ b.patient }}</td><td>{{ b.doctor }}</td><td>{{ b.consultation_charge }}</td><td>{{ b.medicine_charge }}</td><td><b>{{ b.total_amount }}</b></td>
+<td><span class="tag {{ b.payment_status }}">{{ b.payment_status }}</span></td>
+<td>{% if b.payment_status == "Pending" %}<form method="post" action="{% url 'bill_pay' b.bill_id %}" class="inline">{% csrf_token %}
+ <select name="method" style="width:auto"><option>Cash</option><option>Card</option><option>Online</option><option>Payroll</option></select> <button class="b sm">Mark paid</button></form>
+{% else %}{{ b.payment_method|default:"-" }} · {{ b.paid_on|date:"Y-m-d" }}{% endif %}</td></tr>{% empty %}<tr><td colspan="8">No bills.</td></tr>{% endfor %}</table>
+{% endblock %}

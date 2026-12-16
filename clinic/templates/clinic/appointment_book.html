@@ -1,0 +1,13 @@
+{% extends "clinic/base.html" %}
+{% block content %}
+<h1>Book appointment</h1>
+<form method="post" class="card narrow">{% csrf_token %}
+ <label>Patient <select name="patient_id" required>{% for p in patients %}<option value="{{ p.patient_id }}" {% if form.patient_id == p.patient_id|stringformat:"s" %}selected{% endif %}>{{ p.full_name }} ({{ p.patient_code }})</option>{% endfor %}</select></label>
+ <label>Doctor <select name="doctor_id" required>{% for d in doctors %}<option value="{{ d.doctor_id }}" {% if form.doctor_id == d.doctor_id|stringformat:"s" %}selected{% endif %}>{{ d.full_name }} - {{ d.spec }}</option>{% endfor %}</select></label>
+ <label>Date <input type="date" name="date" value="{{ form.date }}" required></label>
+ <label>Time (30-minute slots) <input type="time" name="time" step="1800" value="{{ form.time }}" required></label>
+ <label>Reason <input name="reason" value="{{ form.reason }}"></label>
+ <button class="b">Book</button> <a href="{% url 'doctors' %}">View doctor schedules</a>
+ <p class="muted">Rules (double booking, schedule, past dates) are enforced inside PostgreSQL by a trigger and function.</p>
+</form>
+{% endblock %}

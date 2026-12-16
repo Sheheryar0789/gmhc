@@ -1,0 +1,21 @@
+{% extends "clinic/base.html" %}
+{% block content %}
+<h1>New consultation</h1>
+<p>{{ a.patient }} with {{ a.doctor }} on {{ a.appointment_date }} at {{ a.appointment_time|time:"H:i" }} - <i>{{ a.reason|default:"" }}</i></p>
+<form method="post" class="card">{% csrf_token %}
+ <h2>Clinical record <span class="muted">(PostgreSQL)</span></h2>
+ <label>Diagnosis <input name="diagnosis" required></label>
+ <label>Treatment recommendation <textarea name="treatment"></textarea></label>
+ <h2>Detailed notes <span class="muted">(MongoDB document)</span></h2>
+ <label>Symptoms (comma separated) <input name="symptoms" placeholder="fever, cough"></label>
+ <div class="row">
+  <label>BP systolic <input type="number" name="bp_systolic"></label><label>BP diastolic <input type="number" name="bp_diastolic"></label>
+  <label>Temperature (&deg;C) <input type="number" step="0.1" name="temperature_c"></label><label>Pulse (bpm) <input type="number" name="pulse_bpm"></label>
+  <label>Weight (kg) <input type="number" step="0.1" name="weight_kg"></label>
+ </div>
+ <label>Observations <textarea name="observations"></textarea></label>
+ <label><input type="checkbox" name="follow_up_required"> Follow-up required</label>
+ <label>Follow-up date <input type="date" name="follow_up_date"></label>
+ <button class="b">Save consultation</button> <a href="{% url 'appointments' %}">Cancel</a>
+</form>
+{% endblock %}

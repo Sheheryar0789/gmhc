@@ -1,0 +1,20 @@
+{% extends "clinic/base.html" %}
+{% block content %}
+<h1>Appointments</h1>
+<form method="get" class="card"><label>Status filter <select name="status" onchange="this.form.submit()">
+ <option value="">All</option>
+ <option {% if status == "Scheduled" %}selected{% endif %}>Scheduled</option><option {% if status == "Completed" %}selected{% endif %}>Completed</option>
+ <option {% if status == "Cancelled" %}selected{% endif %}>Cancelled</option></select></label>
+ <a class="b" href="{% url 'appointment_book' %}">+ Book appointment</a></form>
+<table><tr><th>#</th><th>Date</th><th>Time</th><th>Patient</th><th>Doctor</th><th>Status</th><th>Actions</th></tr>
+{% for a in appts %}<tr><td>{{ a.appointment_id }}</td><td>{{ a.appointment_date }}</td><td>{{ a.appointment_time|time:"H:i" }}</td>
+<td>{{ a.patient }}<br><span class="muted">{{ a.patient_code }}</span></td><td>{{ a.doctor }}</td><td><span class="tag {{ a.status }}">{{ a.status }}</span></td>
+<td>{% if a.status == "Scheduled" %}
+ <a class="b sm" href="{% url 'consultation_new' a.appointment_id %}">Start consultation</a>
+ <form method="post" action="{% url 'appointment_cancel' a.appointment_id %}" class="inline">{% csrf_token %}<button class="b sm red">Cancel</button></form>
+ <form method="post" action="{% url 'appointment_reschedule' a.appointment_id %}" style="margin-top:.3rem">{% csrf_token %}
+  <input type="date" name="date" value="{{ a.appointment_date|date:'Y-m-d' }}" style="width:9.5em"> <input type="time" name="time" value="{{ a.appointment_time|time:'H:i' }}" step="1800" style="width:7em">
+  <button class="b sm">Reschedule</button></form>
+{% elif a.consultation_id %}<a href="{% url 'consultation_detail' a.consultation_id %}">View consultation</a>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="7">No appointments.</td></tr>{% endfor %}</table>
+{% endblock %}

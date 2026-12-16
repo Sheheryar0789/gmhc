@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GMHC Healthcare Management System</title>
+<style>
+ :root{--g:#0f766e;--bg:#f4f7f6;--bd:#d6dedb}
+ *{box-sizing:border-box} body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:#1c2b29}
+ nav{background:var(--g);padding:.6rem 1rem;display:flex;gap:1rem;flex-wrap:wrap;align-items:center}
+ nav a,nav button{color:#fff;text-decoration:none;font-weight:600;background:none;border:0;cursor:pointer;font-size:15px}
+ nav .brand{font-size:1.1rem;margin-right:1rem} nav .sp{flex:1}
+ main{max-width:1100px;margin:1.2rem auto;padding:0 1rem}
+ table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--bd)}
+ th,td{padding:.45rem .6rem;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}
+ th{background:#e7efed;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+ .card{background:#fff;border:1px solid var(--bd);border-radius:8px;padding:1rem;margin-bottom:1rem}
+ .narrow{max-width:420px} .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem}
+ .stat b{display:block;font-size:1.8rem;color:var(--g)}
+ label{display:block;margin:.5rem 0;font-weight:600;font-size:.9rem}
+ input,select,textarea{width:100%;padding:.4rem;border:1px solid #b9c6c2;border-radius:5px;font:inherit;margin-top:.2rem}
+ input[type=checkbox]{width:auto} textarea{min-height:70px}
+ button.b,a.b{background:var(--g);color:#fff;border:0;padding:.4rem .8rem;border-radius:5px;cursor:pointer;text-decoration:none;display:inline-block;font:inherit}
+ button.red{background:#b91c1c} button.sm,a.sm{padding:.2rem .5rem;font-size:.8rem}
+ .msg{padding:.6rem .8rem;border-radius:6px;margin-bottom:.6rem} .success{background:#d1fae5} .error{background:#fee2e2}
+ .warning{background:#fef3c7} .err{color:#b91c1c}
+ .tag{padding:.1rem .5rem;border-radius:99px;font-size:.75rem;background:#e5e7eb}
+ .Scheduled,.Pending{background:#fef3c7}.Completed,.Paid{background:#d1fae5}.Cancelled{background:#fee2e2}
+ .row{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem} .inline{display:inline}
+ h1,h2{margin:.2rem 0 .8rem} .muted{color:#64748b}
+</style></head><body>
+<nav>
+ <span class="brand">GMHC HMS</span>
+ {% if user.is_authenticated %}
+ <a href="{% url 'dashboard' %}">Dashboard</a><a href="{% url 'patients' %}">Patients</a>
+ <a href="{% url 'doctors' %}">Doctors</a><a href="{% url 'appointments' %}">Appointments</a>
+ <a href="{% url 'consultations' %}">Consultations</a><a href="{% url 'bills' %}">Billing</a>
+ <a href="{% url 'reports' %}">Reports</a><span class="sp"></span>
+ <form method="post" action="{% url 'logout' %}" class="inline">{% csrf_token %}<button>Logout ({{ user.username }})</button></form>
+ {% endif %}
+</nav>
+<main>
+ {% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}
+ {% block content %}{% endblock %}
+</main></body></html>

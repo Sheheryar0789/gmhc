@@ -1,0 +1,16 @@
+{% extends "clinic/base.html" %}
+{% block content %}
+<h1>Reports &amp; analytics</h1>
+<h2>Monthly appointments <span class="muted">(PostgreSQL, CTE)</span></h2>
+<table><tr><th>Month</th><th>Total</th><th>Completed</th><th>Cancelled</th><th>Cancel %</th></tr>
+{% for m in monthly %}<tr><td>{{ m.month|date:"M Y" }}</td><td>{{ m.total }}</td><td>{{ m.completed }}</td><td>{{ m.cancelled }}</td><td>{{ m.cancel_pct }}</td></tr>{% endfor %}</table>
+<h2>Doctor consultations &amp; revenue</h2>
+<table><tr><th>Doctor</th><th>Specialization</th><th>Consultations</th><th>Billed</th><th>Collected</th></tr>
+{% for d in doctor_rev %}<tr><td>{{ d.full_name }}</td><td>{{ d.specialization }}</td><td>{{ d.consultations }}</td><td>{{ d.billed }}</td><td>{{ d.collected }}</td></tr>{% endfor %}</table>
+<div class="grid"><div><h2>Billing summary</h2><table><tr><th>Status</th><th>Bills</th><th>Amount</th></tr>
+{% for b in billing %}<tr><td>{{ b.payment_status }}</td><td>{{ b.bills }}</td><td>{{ b.amount }}</td></tr>{% endfor %}</table></div>
+<div><h2>Top medicines</h2><table><tr><th>Medicine</th><th>Units</th></tr>{% for m in top_meds %}<tr><td>{{ m.name }}</td><td>{{ m.units }}</td></tr>{% endfor %}</table></div></div>
+<h2>Clinical analytics <span class="muted">(MongoDB aggregation)</span></h2>
+<div class="grid"><div><table><tr><th>Symptom</th><th>Cases</th></tr>{% for s in symptoms %}<tr><td>{{ s.name }}</td><td>{{ s.cases }}</td></tr>{% empty %}<tr><td colspan="2">No data</td></tr>{% endfor %}</table></div>
+<div><table><tr><th>Doctor ID</th><th>Notes</th><th>Avg pulse</th><th>Follow-ups</th></tr>{% for v in vitals %}<tr><td>{{ v.doctor_id|floatformat:0 }}</td><td>{{ v.notes }}</td><td>{{ v.avg_pulse|floatformat:1|default:"-" }}</td><td>{{ v.follow_ups }}</td></tr>{% empty %}<tr><td colspan="4">No data</td></tr>{% endfor %}</table></div></div>
+{% endblock %}

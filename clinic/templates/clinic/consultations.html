@@ -1,0 +1,9 @@
+{% extends "clinic/base.html" %}
+{% block content %}
+<h1>Consultations</h1>
+<table><tr><th>#</th><th>Date</th><th>Patient</th><th>Doctor</th><th>Diagnosis</th><th>Bill</th><th>MongoDB note</th></tr>
+{% for c in items %}<tr><td><a href="{% url 'consultation_detail' c.consultation_id %}">{{ c.consultation_id }}</a></td><td>{{ c.consulted_at|date:"Y-m-d H:i" }}</td>
+<td>{{ c.patient }}</td><td>{{ c.doctor }}</td><td>{{ c.diagnosis }}</td>
+<td>{% if c.total_amount %}Rs {{ c.total_amount }} <span class="tag {{ c.payment_status }}">{{ c.payment_status }}</span>{% else %}-{% endif %}</td>
+<td class="muted">{{ c.mongo_note_id|default:"-" }}</td></tr>{% empty %}<tr><td colspan="7">No consultations.</td></tr>{% endfor %}</table>
+{% endblock %}

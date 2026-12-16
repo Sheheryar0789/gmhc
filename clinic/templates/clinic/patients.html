@@ -1,0 +1,9 @@
+{% extends "clinic/base.html" %}
+{% block content %}
+<h1>Patients</h1>
+<form method="get" class="card"><input name="q" value="{{ q }}" placeholder="Search by name, patient ID or institute ID"> <p><button class="b">Search</button> <a class="b" href="{% url 'patient_new' %}">+ Register patient</a></p></form>
+<table><tr><th>Patient ID</th><th>Name</th><th>Category</th><th>Institute ID</th><th>Phone</th><th></th></tr>
+{% for p in patients %}<tr><td>{{ p.patient_code }}</td><td>{{ p.full_name }}</td><td>{{ p.category }}</td><td>{{ p.institute_id }}</td><td>{{ p.phone }}</td>
+<td><a href="{% url 'patient_detail' p.patient_id %}">Open</a> · <a href="{% url 'patient_edit' p.patient_id %}">Edit</a></td></tr>
+{% empty %}<tr><td colspan="6">No patients found.</td></tr>{% endfor %}</table>
+{% endblock %}
