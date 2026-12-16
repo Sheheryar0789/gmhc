@@ -96,7 +96,7 @@ Login page: `/accounts/login/`. Sign in with the superuser you created.
 | Django app | All pages and POST flows (register, book, duplicate-booking rejection, consultation, prescribe, bill, pay, cancel, history) tested against PostgreSQL; MongoDB was simulated with `mongomock` |
 | `mongo/gmhc_mongo.js` | **Not executed in my environment (no MongoDB available)** - run it once in `mongosh` and fix anything your version complains about. Needs MongoDB 4.2+ |
 
-## 4. Requirement -> where it is
+## 3. Requirement -> where it is
 | Requirement | Location |
 |---|---|
 | 5+ tables, PK/FK/constraints | `01_schema.sql` (10 tables; CHECK, UNIQUE, generated columns, partial unique index) |
@@ -113,19 +113,12 @@ Login page: `/accounts/login/`. Sign in with the superuser you created.
 | Index + EXPLAIN ANALYZE | `05_optimization.sql` |
 | Roles & privileges | `06_security.sql` (reception / doctor / analyst, column-level grants, SECURITY DEFINER, anonymised views) |
 
-## 5. Screenshot checklist (Testing Evidence)
+## 4. Screenshot checklist (Testing Evidence)
 1. `\dt` and `\d appointment` (tables/constraints)  2. Output of Q1-Q8  3. The seven `TEST n PASS` notices
 4. `appointment_audit` rows  5. EXPLAIN ANALYZE before (Seq Scan) and after (Bitmap/Index Scan)
 6. Security notices + `\du`, `\dp consultation`  7. Mongo: validation rejection, CRUD output, aggregation
 8. Django: dashboard, book appointment, **duplicate-booking error message**, consultation form, consultation detail showing PG + Mongo data, reports
 
-## 6. Report outline
+## 5. Report outline
 1 Organization background - 2 Problem statement - 3 Objectives - 4 System design (architecture diagram: Browser -> Django -> PostgreSQL + MongoDB; ER diagram; why each store) - 5 Implementation (Tasks 1-5, with code excerpts) - 6 Results and testing (screenshots) - 7 Conclusion/limitations.
 
-## 7. Likely viva questions (know these)
-* *Why two databases?* Fixed, relational, transactional data (billing, bookings) in PG; variable clinical notes (vitals differ per visit) in Mongo.
-* *How do you stop double booking?* BEFORE trigger checks first; the partial unique index `uq_doctor_slot` is the race-condition safety net.
-* *How are PG and Mongo kept consistent?* PG transaction wraps the Mongo insert; Mongo failure rolls PG back. (Limitation: Mongo write succeeding then PG commit failing is not covered - no distributed transaction.)
-* *Why SECURITY DEFINER on `sp_generate_bill`?* Reception can bill without read access to clinical tables.
-* *Why did the index help?* Seq scan reads 1M rows; composite B-tree (patient_id, appointment_date) reads ~11.
-* *Django connects as `postgres` here* - state that production would use a least-privilege role (e.g. `rec_user`), which you demonstrate separately in `06_security.sql`.
