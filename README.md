@@ -96,23 +96,6 @@ Login page: `/accounts/login/`. Sign in with the superuser you created.
 | Django app | All pages and POST flows (register, book, duplicate-booking rejection, consultation, prescribe, bill, pay, cancel, history) tested against PostgreSQL; MongoDB was simulated with `mongomock` |
 | `mongo/gmhc_mongo.js` | **Not executed in my environment (no MongoDB available)** - run it once in `mongosh` and fix anything your version complains about. Needs MongoDB 4.2+ |
 
-## 3. ER diagram (paste into https://mermaid.live for your screenshot)
-```mermaid
-erDiagram
-  PATIENT ||--o{ APPOINTMENT : books
-  DOCTOR  ||--o{ APPOINTMENT : attends
-  SPECIALIZATION ||--o{ DOCTOR : has
-  DOCTOR ||--o{ DOCTOR_SCHEDULE : works
-  APPOINTMENT ||--o| CONSULTATION : results_in
-  CONSULTATION ||--o{ PRESCRIPTION : contains
-  MEDICINE ||--o{ PRESCRIPTION : prescribed_as
-  PATIENT ||--o{ PRESCRIPTION : receives
-  CONSULTATION ||--o| BILL : billed_by
-  APPOINTMENT ||--o{ APPOINTMENT_AUDIT : logs
-  CONSULTATION ||..o| CONSULTATION_NOTES : "MongoDB via consultation_id"
-  PATIENT ||..o| PATIENT_HISTORY : "MongoDB via patient_id"
-```
-
 ## 4. Requirement -> where it is
 | Requirement | Location |
 |---|---|
